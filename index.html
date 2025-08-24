@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lie Detector</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #f2f2f7; color: #1c1c1e; }
+
+  #lieDetectorBtn {
+    padding: 20px 40px;
+    font-size: 1.8em;
+    border: none;
+    border-radius: 25px;
+    background: #007aff;
+    color: white;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  #lieDetectorBtn:active {
+    transform: scale(0.95);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  #result {
+    font-size: 2.5em;
+    margin-top: 40px;
+    text-align: center;
+    min-height: 2.5em;
+    transition: color 0.3s;
+  }
+
+  .hidden-zone { position: fixed; bottom:0; height: 25%; width: 25%; opacity:0; z-index: 10; }
+  #lieZone { left:0; }
+  #truthZone { right:0; }
+</style>
+</head>
+<body>
+  <button id="lieDetectorBtn">Lie Detector</button>
+  <div id="result">Waiting...</div>
+
+  <div id="lieZone" class="hidden-zone"></div>
+  <div id="truthZone" class="hidden-zone"></div>
+
+  <script>
+    const result = document.getElementById("result");
+    const lieDetectorBtn = document.getElementById("lieDetectorBtn");
+    let currentSide = null;
+    let lieDetectorActive = false;
+
+    function randomSide() { return Math.random() < 0.5 ? "Lie" : "Truth"; }
+
+    lieDetectorBtn.addEventListener("click", () => {
+      lieDetectorActive = true;
+      currentSide = null;
+      result.textContent = "Analyzing...";
+      result.style.color = "#ff9500";
+
+      setTimeout(() => {
+        lieDetectorActive = false;
+        if (!currentSide) currentSide = randomSide();
+        result.textContent = currentSide;
+        result.style.color = currentSide === "Lie" ? "#ff3b30" : "#34c759";
+      }, 6000);
+    });
+
+    // Hidden zones for mobile
+    document.getElementById("lieZone").addEventListener("touchstart", () => {
+      if (lieDetectorActive) currentSide = "Lie";
+    });
+    document.getElementById("truthZone").addEventListener("touchstart", () => {
+      if (lieDetectorActive) currentSide = "Truth";
+    });
+
+    // PC keybinds updated
+    document.addEventListener("keydown", (e) => {
+      if (!lieDetectorActive) return;
+
+      if (e.key === "+") currentSide = "Truth";
+      if (e.key === "-") currentSide = "Lie";
+    });
+  </script>
+</body>
+</html>
